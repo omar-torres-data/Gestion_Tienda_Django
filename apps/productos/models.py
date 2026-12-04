@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 
 from apps.core.constantes import ClasificacionIVA, TarifaIVA
@@ -18,6 +20,21 @@ class Categoria(models.Model):
         return self.nombre
 
 
+class ProductoQuerySet(models.QuerySet):
+    """Consultas reutilizables de productos (Guía, fase 4)."""
+
+    def activos(self):
+        """Solo productos activos (lo que se puede vender y mostrar en el catálogo)."""
+        return self.filter(activo=True)
+
+    def buscar(self, texto):
+        """Busca por código o por nombre; sin texto devuelve todo."""
+        texto = (texto or "").strip()
+        if not texto:
+            return self
+        return self.filter(models.Q(codigo__icontains=texto) | models.Q(nombre__icontains=texto))
+
+
 class Producto(models.Model):
     codigo = models.CharField("Código del producto", max_length=30, unique=True)  
     nombre = models.CharField("Nombre del producto", max_length = 150, unique = True)  
@@ -31,6 +48,8 @@ class Producto(models.Model):
     stock = models.PositiveIntegerField("Stock disponible", default = 0)
     imagen = models.ImageField("Imagen del producto", upload_to="productos/", null=True, blank=True)
     activo = models.BooleanField("Activo", default = True)
+
+    objects = ProductoQuerySet.as_manager()
 
     class Meta:
         db_table = "productos"
@@ -55,4 +74,19 @@ class Producto(models.Model):
             )
         ]
     def __str__(self):
-        return f"{self.nombre} - {self.codigo}"    
+        return f"{self.nombre} - {self.codigo}"
+
+    @property
+    def valor_iva(self):
+        """IVA de una unidad, redondeado a pesos."""
+        return (self.precio_venta * self.porcentaje_iva / 100).quantize(Decimal("1"))
+
+    @property
+    def precio_con_iva(self):
+        """Lo que paga el cliente por una unidad (precio de venta + IVA)."""
+        return self.precio_venta + self.valor_iva
+
+    @property
+    def margen(self):
+        """Ganancia por unidad sin IVA. Solo la ve el ADMIN (RNF-10)."""
+        return self.precio_venta - self.precio_compra

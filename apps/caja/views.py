@@ -4,14 +4,13 @@ from apps.caja.models import Caja, SesionCaja
 from apps.core.constantes import Rol
 from django.contrib.messages.views import SuccessMessageMixin
 from apps.caja.forms import CajaForm, AperturaTurnoForm
-from apps.caja.services import abrir_turno
+from apps.caja.services import abrir_turno, turno_abierto_de
 from apps.caja.exceptions import TurnoError
 from django.urls import reverse_lazy
 from django.views.generic.detail import SingleObjectMixin
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.views import View
-from apps.caja.models import Caja, SesionCaja
 # Create your views here.
 
 class CajaListView(RolRequeridoMixins, ListView):
@@ -57,7 +56,14 @@ class AperturaTurnoView(RolRequeridoMixins, FormView):
     template_name = "caja/apertura.html"
     form_class = AperturaTurnoForm
     roles_permitidos = [Rol.EMPLEADO]
-    success_url = reverse_lazy("core:panel_empleado")
+    success_url = reverse_lazy("ventas:pos")
+
+    def get(self, request, *args, **kwargs):
+        """Si ya tiene un turno abierto no hay nada que abrir: lo lleva al punto de venta."""
+        if turno_abierto_de(request.user.empleado):
+            messages.info(request, "Ya tiene un turno abierto.")
+            return redirect("ventas:pos")
+        return super().get(request, *args, **kwargs)
 
     def form_valid(self, form):
         empleado = self.request.user.empleado

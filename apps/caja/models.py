@@ -72,7 +72,7 @@ class SesionCaja(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.caja}" + f"{self.estado}"   
+        return f"{self.caja} - {self.get_estado_display()}"   
 
 """
 Pago: uno por venta (1:1). Solo efectivo, sin campo metodo (D-06).

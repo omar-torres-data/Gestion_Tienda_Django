@@ -28,3 +28,6 @@ body { background: #f3f7fc; color: #1f2d3d; }
   display: flex; align-items: center; justify-content: center;
   background: #e1ecf7; color: var(--bs-primary); font-size: 1.5rem;
 }
+
+/* Catálogo: imágenes del mismo alto */
+.catalogo-imagen { height: 180px; object-fit: cover; border-top-left-radius: 1rem; border-top-right-radius: 1rem; }

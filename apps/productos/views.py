@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.views import View
 from django.views.generic.detail import SingleObjectMixin
 from django.shortcuts import render
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, CreateView, UpdateView, DetailView
 from apps.productos.models import Categoria, Producto
 from apps.core.constantes import Rol
 from apps.core.mixins import RolRequeridoMixins
@@ -57,11 +57,52 @@ class CategoriaDesactivateView(RolRequeridoMixins, SingleObjectMixin, View):
         return redirect("productos:categoria_list")
     
 class ProductoView(RolRequeridoMixins, ListView):
-    """ Vista para listar los productos """
+    """ Lista de productos con búsqueda por código o nombre.
+        ADMIN ve todos y puede editarlos; EMPLEADO solo consulta los activos, sin precio de compra (RNF-10). """
     model = Producto
     template_name = "productos/producto_list.html"
-    roles_permitidos = [Rol.ADMIN]
+    roles_permitidos = [Rol.ADMIN, Rol.EMPLEADO]
     context_object_name = "productos"
+    paginate_by = 25
+
+    def get_queryset(self):
+        productos = Producto.objects.select_related("categoria").order_by("nombre")
+        if self.request.user.rol == Rol.EMPLEADO:
+            productos = productos.activos()
+        return productos.buscar(self.request.GET.get("q"))
+
+
+class ProductoDetailView(RolRequeridoMixins, DetailView):
+    """ Detalle de un producto. El precio de compra y el margen solo los ve el ADMIN (RNF-10). """
+    template_name = "productos/producto_detalle.html"
+    roles_permitidos = [Rol.ADMIN, Rol.EMPLEADO]
+    context_object_name = "producto"
+
+    def get_queryset(self):
+        productos = Producto.objects.select_related("categoria", "proveedor")
+        if self.request.user.rol == Rol.EMPLEADO:
+            productos = productos.activos()
+        return productos
+
+
+class CatalogoView(ListView):
+    """ Catálogo público (RF-08): solo productos activos, con precio al público y sin costos. """
+    template_name = "productos/catalogo.html"
+    context_object_name = "productos"
+    paginate_by = 12
+
+    def get_queryset(self):
+        productos = Producto.objects.activos().filter(categoria__activo=True).select_related("categoria")
+        categoria = self.request.GET.get("categoria", "")
+        if categoria.isdigit():
+            productos = productos.filter(categoria_id=categoria)
+        return productos.buscar(self.request.GET.get("q")).order_by("nombre")
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["categorias"] = Categoria.objects.filter(activo=True, productos__activo=True).distinct()
+        contexto["categoria_actual"] = self.request.GET.get("categoria", "")
+        return contexto
 
 class ProductoCreateView(RolRequeridoMixins, SuccessMessageMixin, CreateView):
     """ Vista para crear un nuevo producto """

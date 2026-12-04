@@ -34,10 +34,10 @@ class PanelEmpleadoView(RolRequeridoMixins, TemplateView):
     # Sin costos ni acumulado de caja (RNF-10)
     extra_context = {"modulos": [
         ("bi-cash-coin", "Mi turno de caja", "Abrir, cobrar y cerrar tu turno.", "caja:caja_historial"),
-        ("bi-cart-plus", "Nueva venta", "Registrar una venta y cobrarla.", None),
+        ("bi-cart-plus", "Nueva venta", "Registrar una venta y cobrarla.", "ventas:pos"),
         ("bi-receipt", "Mis ventas", "Consultar las ventas que registraste.", None),
         ("bi-person-vcard", "Clientes", "Crear y consultar clientes.", "clientes:lista_clientes"),
-        ("bi-box-seam", "Productos y stock", "Consultar productos y existencias.", None),
+        ("bi-box-seam", "Productos y stock", "Consultar productos y existencias.", "productos:producto_list"),
         ("bi-wallet2", "Mis pagos", "Consultar tus pagos de salario.", None),
     ]}
 
@@ -49,5 +49,5 @@ class PanelClienteView(RolRequeridoMixins, TemplateView):
     extra_context = {"modulos": [
         ("bi-receipt", "Mis facturas", "Consultar e imprimir tus facturas.", None),
         ("bi-person-circle", "Mis datos", "Ver y actualizar tu perfil.", None),
-        ("bi-shop", "Catálogo", "Ver los productos de la tienda.", None),
+        ("bi-shop", "Catálogo", "Ver los productos de la tienda.", "productos:catalogo"),
     ]}

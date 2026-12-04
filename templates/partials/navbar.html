@@ -11,6 +11,7 @@
     <div class="collapse navbar-collapse" id="menu-principal">
       <ul class="navbar-nav mx-auto">
         <li class="nav-item"><a class="nav-link px-3" href="{% url 'core:inicio' %}">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link px-3" href="{% url 'productos:catalogo' %}">Catálogo</a></li>
         <li class="nav-item"><a class="nav-link px-3" href="{% url 'core:inicio' %}#datos">Contacto</a></li>
         {% if user.rol == "ADMIN" %}
           <li class="nav-item dropdown">
@@ -34,11 +35,13 @@
               Caja
             </a>
             <ul class="dropdown-menu shadow-sm">
+              <li><a class="dropdown-item" href="{% url 'ventas:pos' %}"><i class="bi bi-cart-plus me-2"></i>Punto de venta</a></li>
               <li><a class="dropdown-item" href="{% url 'caja:apertura' %}"><i class="bi bi-unlock me-2"></i>Abrir turno</a></li>
               <li><a class="dropdown-item" href="{% url 'caja:caja_historial' %}"><i class="bi bi-clock-history me-2"></i>Mis turnos</a></li>
             </ul>
           </li>
           <li class="nav-item"><a class="nav-link px-3" href="{% url 'clientes:lista_clientes' %}">Clientes</a></li>
+          <li class="nav-item"><a class="nav-link px-3" href="{% url 'productos:producto_list' %}">Productos</a></li>
         {% endif %}
       </ul>
 
