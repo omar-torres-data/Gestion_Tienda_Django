@@ -3,7 +3,9 @@ Errores de negocio de la app ventas.
 
 Cada clase hereda de VentaError, así la vista puede atraparlos todos con un solo except
 y mostrar el mensaje al usuario.
+StockInsuficiente vive en inventario (lo lanza registrar_movimiento) y se reexporta aquí.
 """
+from apps.inventario.exceptions import StockInsuficiente  # noqa: F401
 
 
 class VentaError(Exception):
@@ -12,10 +14,6 @@ class VentaError(Exception):
 
 class ConsecutivoNoExiste(VentaError):
     """Se pidió un número para un prefijo que no está en la tabla de consecutivos."""
-
-
-class StockInsuficiente(VentaError):
-    """No hay unidades suficientes de un producto para la venta."""
 
 
 class TurnoCerrado(VentaError):

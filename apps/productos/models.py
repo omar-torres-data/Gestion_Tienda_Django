@@ -27,6 +27,10 @@ class ProductoQuerySet(models.QuerySet):
         """Solo productos activos (lo que se puede vender y mostrar en el catálogo)."""
         return self.filter(activo=True)
 
+    def stock_bajo(self):
+        """Productos cuyo stock llegó a su mínimo o menos (hay que pedir más)."""
+        return self.filter(stock__lte=models.F("stock_minimo"))
+
     def buscar(self, texto):
         """Busca por código o por nombre; sin texto devuelve todo."""
         texto = (texto or "").strip()
@@ -46,6 +50,8 @@ class Producto(models.Model):
     clasificacion_iva = models.CharField("Clasificación de IVA", max_length = 10, choices = ClasificacionIVA.choices)
     precio_venta = models.DecimalField("Precio de venta (sin IVA)", max_digits=12, decimal_places=2)
     stock = models.PositiveIntegerField("Stock disponible", default = 0)
+    stock_minimo = models.PositiveIntegerField("Stock mínimo", default=0,
+                                               help_text="Si el stock llega a este número, el producto aparece en «Stock bajo».")
     imagen = models.ImageField("Imagen del producto", upload_to="productos/", null=True, blank=True)
     activo = models.BooleanField("Activo", default = True)
 
@@ -85,6 +91,10 @@ class Producto(models.Model):
     def precio_con_iva(self):
         """Lo que paga el cliente por una unidad (precio de venta + IVA)."""
         return self.precio_venta + self.valor_iva
+
+    @property
+    def tiene_stock_bajo(self):
+        return self.stock <= self.stock_minimo
 
     @property
     def margen(self):

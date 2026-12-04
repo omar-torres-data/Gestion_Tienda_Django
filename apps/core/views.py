@@ -17,7 +17,7 @@ class PanelAdminView(RolRequeridoMixins, TemplateView):
     extra_context = {"modulos": [
         ("bi-people", "Usuarios", "Crear, editar y desactivar cuentas.", None),
         ("bi-box-seam", "Productos", "Catálogo, categorías y precios.", "productos:producto_list"),
-        ("bi-clipboard-data", "Inventario", "Stock, movimientos y ajustes.", None),
+        ("bi-clipboard-data", "Inventario", "Stock, movimientos y ajustes.", "inventario:movimientos"),
         ("bi-truck", "Proveedores y compras", "Proveedores, compras y pagos.", "proveedores:proveedor_list"),
         ("bi-person-vcard", "Clientes", "Datos de los clientes.", "clientes:lista_clientes"),
         ("bi-receipt", "Ventas y facturas", "Consultar y anular ventas.", None),

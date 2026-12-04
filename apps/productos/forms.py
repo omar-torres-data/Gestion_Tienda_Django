@@ -25,7 +25,7 @@ class ProductoForm(BootstrapFormMixin, forms.ModelForm):
         model = Producto
         fields = [
             "codigo", "nombre", "descripcion", "categoria", "proveedor", "precio_compra",
-            "porcentaje_iva", "clasificacion_iva", "precio_venta", "imagen"
+            "porcentaje_iva", "clasificacion_iva", "precio_venta", "stock_minimo", "imagen"
         ]
         widgets = {"descripcion": forms.Textarea(attrs={"placeholder": "Descripción del producto", "rows":3})}
 

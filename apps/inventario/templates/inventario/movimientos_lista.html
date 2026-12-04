@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Inventario{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Kárdex de inventario</h1>
+      {% if producto %}
+        <p class="text-secondary mb-0">{{ producto.nombre }} · stock actual <strong>{{ producto.stock }}</strong></p>
+      {% else %}
+        <p class="text-secondary mb-0">Cada entrada y salida de mercancía queda registrada aquí.</p>
+      {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'inventario:stock_bajo' %}" class="btn btn-outline-warning">
+        <i class="bi bi-exclamation-triangle"></i> Stock bajo
+      </a>
+      <a href="{% url 'inventario:ajuste' %}{% if producto %}?producto={{ producto.pk }}{% endif %}" class="btn btn-primary">
+        <i class="bi bi-sliders"></i> Ajustar stock
+      </a>
+    </div>
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+      <select name="producto" class="form-select">
+        <option value="">Todos los productos</option>
+        {% for p in productos %}
+          <option value="{{ p.pk }}" {% if producto.pk == p.pk %}selected{% endif %}>{{ p.nombre }} ({{ p.codigo }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <select name="motivo" class="form-select">
+        <option value="">Todos los motivos</option>
+        {% for valor, nombre in motivos %}
+          <option value="{{ valor }}" {% if request.GET.motivo == valor %}selected{% endif %}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+    </div>
+  </form>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Fecha</th>
+            <th>Producto</th>
+            <th>Tipo</th>
+            <th class="text-end">Cantidad</th>
+            <th>Motivo</th>
+            <th>Documento</th>
+            <th>Usuario</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in movimientos %}
+          <tr>
+            <td class="text-nowrap">{{ m.fecha|date:"d/m/Y H:i" }}</td>
+            <td><a href="?producto={{ m.producto_id }}" class="text-reset">{{ m.producto.nombre }}</a></td>
+            <td>
+              {% if m.tipo == "ENTRADA" %}
+                <span class="badge text-bg-success"><i class="bi bi-arrow-down"></i> Entrada</span>
+              {% else %}
+                <span class="badge text-bg-danger"><i class="bi bi-arrow-up"></i> Salida</span>
+              {% endif %}
+            </td>
+            <td class="text-end fw-semibold">{% if m.tipo == "ENTRADA" %}+{% else %}−{% endif %}{{ m.cantidad }}</td>
+            <td>{{ m.get_motivo_display }}{% if m.observacion %}<div class="small text-secondary">{{ m.observacion }}</div>{% endif %}</td>
+            <td>{% if m.venta %}{{ m.venta.numero_venta }}{% elif m.compra %}Compra {{ m.compra.numero_factura_proveedor }}{% else %}—{% endif %}</td>
+            <td>{{ m.usuario.get_full_name|default:m.usuario.email }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-secondary py-4">Aún no hay movimientos.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% include "partials/paginacion.html" %}
+</div>
+{% endblock %}
